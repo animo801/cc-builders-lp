@@ -19,14 +19,10 @@ import {
 //   multi    – pick any number of icon tiles, with an optional "other" text box
 //   order    – a drink order: several pick-one groups plus a note, on one screen
 //   contact  – name, address, phone, email
-// A step with `when(data)` only appears when that returns true. A single step
-// with `referral(data)` sends people to /bid/<slug>/referrals instead of
-// continuing.
+// A step with `when(data)` only appears when that returns true.
 
 const ZIP_STEP = { id: "zip", type: "zip", question: "What zip code is your project in?" };
 const CONTACT_STEP = { id: "contact", type: "contact", question: "Great, now we just need your contact info." };
-
-const SINGLE_BATHROOM = "1 bathroom";
 
 // Pages that pitch a free in-home consultation instead of a bid spread this in.
 // It overrides the bid wording the other pages use.
@@ -151,10 +147,8 @@ const remodels = {
       id: "bathrooms",
       type: "single",
       question: "How many bathrooms are you planning on remodeling?",
-      options: [SINGLE_BATHROOM, "2 bathrooms", "3 or more bathrooms"],
+      options: ["1 bathroom", "2 bathrooms", "3 or more bathrooms"],
       when: (data) => data.scope.includes("Bathroom"),
-      // We don't take on single-bathroom remodels, so those go to the referrals page.
-      referral: (data) => data.scope.length === 1 && data.bathrooms === SINGLE_BATHROOM,
     },
     {
       id: "plans",

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { activeSteps, formatPhone, initialAnswers, orderGroups, otherField, projects, validateStep } from "../projects";
 import { submitLead } from "./actions";
 import { logFunnelEvent } from "../funnel";
 
-// Answers are kept in sessionStorage so a refresh, or coming back from the
-// referrals page, doesn't wipe the form.
+// Answers are kept in sessionStorage so a refresh doesn't wipe the form.
 function loadSaved(key) {
   try {
     return JSON.parse(sessionStorage.getItem(key)) ?? {};
@@ -82,7 +81,6 @@ function Field({ label, className = "", ...props }) {
 export default function BidFlow({ slug }) {
   const project = projects[slug];
   const storageKey = `cc-bid-${slug}`;
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [saved] = useState(() => loadSaved(storageKey));
   const [data, setData] = useState(() => ({ ...initialAnswers(project), ...saved.data }));
@@ -127,13 +125,8 @@ export default function BidFlow({ slug }) {
 
   // Single-choice questions advance as soon as an option is picked.
   function choose(value) {
-    const next = { ...data, [current.id]: value };
     update({ [current.id]: value });
     logFunnelEvent(slug, `${current.id}=${value}`);
-    if (current.referral?.(next)) {
-      logFunnelEvent(slug, "referred");
-      return router.push(`/bid/${slug}/referrals`);
-    }
     goTo(step + 1);
   }
 

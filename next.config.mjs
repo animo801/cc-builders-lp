@@ -9,7 +9,9 @@ const nextConfig = {
       { source: "/remodel", destination: "/remodels", permanent: true },
       // Old bid URLs from before there were separate project types.
       { source: "/bid/remodel", destination: "/bid/remodels", permanent: true },
-      { source: "/bid/remodel/referrals", destination: "/bid/remodels/referrals", permanent: true },
+      { source: "/bid/remodel/referrals", destination: "/bid/remodels", permanent: true },
+      // The referrals page is gone; single-bathroom remodels are normal leads now.
+      { source: "/bid/:project/referrals", destination: "/bid/:project", permanent: true },
     ];
   },
 };

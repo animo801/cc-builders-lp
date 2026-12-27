@@ -7,7 +7,6 @@ import { projects } from "../projects";
 //   bid_click         – clicked a call-to-action button ("Get your bid" or the page's `cta`)
 //   zip               – entered a zip code
 //   <stepId>=<answer> – picked an answer (multi-select logs one per pick)
-//   referred          – sent to the referrals page (didn't qualify)
 //   submitted         – submitted contact info (the lead)
 
 // Short column headings; anything missing falls back to the step's question.
@@ -38,7 +37,6 @@ function stagesFor(project) {
         const label = typeof o === "string" ? o : o.label;
         return { event: `${step.id}=${label}`, label };
       });
-      if (step.referral) nodes.push({ event: "referred", label: "Sent to referrals", terminal: true });
       stages.push({ title: STEP_TITLES[step.id] ?? step.question, nodes });
     } else if (step.type === "order") {
       // Only the drink itself is logged, not the size, milk, and so on.
