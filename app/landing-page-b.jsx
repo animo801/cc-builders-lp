@@ -35,12 +35,33 @@ function Marquee({
   );
 }
 
-// Every "Get your bid" button on this page. On mobile: full width, 64px tall,
+// Every call-to-action button on this page. On mobile: full width, 64px tall,
 // 18px text (max-md: variants come after the base sizes in Tailwind's CSS, so
 // they win). The text stroke makes the text heavier than bold: Helvetica Neue
 // and Arial have no heavier weight on most devices, so font-black does nothing.
 const B_BUTTON =
   'max-md:h-16 max-md:w-full max-md:text-[18px] [-webkit-text-stroke:0.6px_currentColor]';
+
+// Desktop (lg and up) layout. Every section shares one 1216px-wide column with
+// at least 40px on each side, so all the left edges line up.
+const CONTAINER = 'mx-auto lg:max-w-[1296px] lg:px-10';
+// Section backgrounds (the grey is the same one as the quote page).
+const WHITE = 'bg-white';
+const GREY = 'bg-[#f7f7f7]';
+const H2_DESKTOP = 'lg:leading-[1.05] lg:text-balance';
+const BODY_DESKTOP = 'lg:mt-6 lg:space-y-5 lg:text-[21px] lg:leading-[1.5]';
+
+// A page's own `cta` text is longer than "Get your bid", so it sizes to fit.
+function BidButton({ project, className = '' }) {
+  return (
+    <Button
+      href={`/bid/${project.slug}`}
+      className={`${B_BUTTON} ${project.cta ? 'md:w-auto md:px-10' : ''} ${className}`}
+    >
+      {project.cta}
+    </Button>
+  );
+}
 
 // Hero entrance animations, staggered with inline animationDelay.
 // They stay paused (and hidden, via `both`) until HeroReveal sets data-loaded,
@@ -121,10 +142,10 @@ function TrustedBar({ delay }) {
   return (
     <div
       style={{ animationDelay: delay }}
-      className={`${ENTER_RISE} mt-10 flex w-full flex-col overflow-hidden rounded-[8px] bg-white pb-4 pt-5 md:h-[79px] md:flex-row md:items-center md:pb-0 md:pl-[40.5px] md:pr-[5.5px] md:pt-0`}
+      className={`${ENTER_RISE} flex w-full flex-col overflow-hidden rounded-[8px] bg-white pb-4 pt-5 md:h-[79px] md:flex-row md:items-center md:pb-0 md:pt-0`}
     >
       {/* Mobile: label on top, quotes across the full width below. */}
-      <p className='mb-3 shrink-0 px-4 font-serif text-[18px] font-bold leading-[24px] text-black opacity-40 md:mb-0 md:w-[130px] md:px-0 md:text-[22px] md:leading-[26px]'>
+      <p className='mb-3 shrink-0 px-4 font-serif text-[18px] font-bold leading-[24px] text-black opacity-40 md:mb-0 md:w-[130px] md:px-0 md:text-[22px] md:leading-[26px] lg:w-[150px]'>
         From our Google Reviews
       </p>
       <div className='relative flex h-[68px] flex-1 items-center overflow-hidden md:h-full'>
@@ -166,11 +187,12 @@ function TrustedBar({ delay }) {
 // bottom; see Hero).
 // x/y come from the original hero's positions (a 1440x960 crop of the photo).
 // Phones crop the photo's sides, so mx/my are alternate spots on the same
-// feature that stay in view.
+// feature that stay in view. Desktop shows a taller 5:4 crop beside the copy, so
+// lx/ly are the spots in that crop (they fall back to x/y).
 const HERO_TAG_ANCHORS = [
-  { side: 'right', x: '91.4%', y: '55.32%', mx: '80%', my: '28.99%' },
-  { side: 'left', x: '9.24%', y: '65.8%', mx: '21%', my: '34.74%' },
-  { side: 'right', x: '82.34%', y: '88.47%', mx: '60%', my: '60.21%' },
+  { side: 'right', x: '91.4%', y: '55.32%', mx: '80%', my: '28.99%', lx: '86.6%', ly: '43.2%' },
+  { side: 'left', x: '9.24%', y: '65.8%', mx: '21%', my: '34.74%', lx: '13.8%', ly: '49.5%' },
+  { side: 'right', x: '82.34%', y: '88.47%', mx: '60%', my: '60.21%', lx: '81.6%', ly: '78.6%' },
 ];
 
 // Center of the connector dot inside a full-size PriceTag.
@@ -178,12 +200,19 @@ const DOT_OFFSET = { right: [304.66, 75.49], left: [-87, 76.49] };
 
 // A shrunken PriceTag pinned to the photo by its connector dot, so the dot keeps
 // pointing at the same spot as the photo scales.
-function PhotoPriceTag({ x, y, mx, my, side, ...tag }) {
+function PhotoPriceTag({ x, y, mx = x, my = y, lx = x, ly = y, side, ...tag }) {
   const [dx, dy] = DOT_OFFSET[side];
   return (
     <div
-      className='absolute left-[var(--mx)] top-[var(--my)] [--tag-scale:0.56] sm:left-[var(--x)] sm:top-[var(--y)] lg:[--tag-scale:0.7]'
-      style={{ '--x': x, '--y': y, '--mx': mx, '--my': my }}
+      className='absolute left-[var(--mx)] top-[var(--my)] [--tag-scale:0.56] sm:left-[var(--x)] sm:top-[var(--y)] lg:left-[var(--lx)] lg:top-[var(--ly)] xl:[--tag-scale:0.7]'
+      style={{
+        '--x': x,
+        '--y': y,
+        '--mx': mx,
+        '--my': my,
+        '--lx': lx,
+        '--ly': ly,
+      }}
     >
       <div
         className='origin-top-left'
@@ -202,7 +231,7 @@ function PhotoPriceTag({ x, y, mx, my, side, ...tag }) {
 function Hero({ project }) {
   return (
     <HeroReveal>
-      <nav className='flex justify-center bg-white py-4'>
+      <nav className={`flex w-full justify-center bg-white py-4 lg:justify-start ${CONTAINER}`}>
         {/* Logo at 60% of its normal 86x80 size. */}
         <div
           className={`h-[48px] w-[52px] ${ENTER_DROP}`}
@@ -214,57 +243,69 @@ function Hero({ project }) {
         </div>
       </nav>
 
-      {/* The photo spans the screen width, never narrower than 600px; below
-          that it's cropped from the center. */}
-      <div className='overflow-hidden'>
-        {/* Cropped to 1024x483: most of the ceiling is cut off the top and a
-            little off the bottom (160px and 40px, hence 80% below). */}
-        <div
-          className={`relative left-1/2 aspect-[1024/483] w-full min-w-[600px] -translate-x-1/2 bg-placeholder ${ENTER_RISE}`}
-          style={{ animationDelay: '150ms' }}
-        >
-          <Image
-            src={heroImage}
-            alt=''
-            fill
-            priority
-            unoptimized
-            data-hero-image
-            className='object-cover object-[50%_80%]'
-          />
-          {HERO_TAG_ANCHORS.map((anchor, i) => (
-            <PhotoPriceTag
-              key={project.priceTags[i].label}
-              {...project.priceTags[i]}
-              {...anchor}
-              delay={`${400 + i * 150}ms`}
+      <div className='lg:grid lg:grid-cols-[45fr_55fr]'>
+        {/* The photo spans the screen width, never narrower than 600px; below
+            that it's cropped from the center. On desktop it's the right 55% of the
+            screen, with the copy on the left. */}
+        <div className='overflow-hidden lg:order-last lg:self-center'>
+          {/* Cropped to 1024x483: most of the ceiling is cut off the top and a
+              little off the bottom (160px and 40px, hence 80% below). A page's
+              heroImage can set `aspect` to use its own shape instead. */}
+          <div
+            className={`relative w-full bg-placeholder ${project.heroImage?.aspect ? 'aspect-[var(--hero-aspect)]' : 'left-1/2 aspect-[1024/483] min-w-[600px] -translate-x-1/2 lg:left-0 lg:aspect-[5/4] lg:min-w-0 lg:translate-x-0'} ${ENTER_RISE}`}
+            style={{ animationDelay: '150ms', '--hero-aspect': project.heroImage?.aspect }}
+          >
+            <Image
+              src={project.heroImage?.src ?? heroImage}
+              alt=''
+              fill
+              priority
+              unoptimized
+              data-hero-image
+              className='object-cover'
+              style={{ objectPosition: project.heroImage?.position ?? '50% 80%' }}
             />
-          ))}
+            {(project.heroImage ? (project.heroTags ?? []) : HERO_TAG_ANCHORS).map((anchor, i) => (
+              <PhotoPriceTag
+                key={project.priceTags[i].label}
+                {...project.priceTags[i]}
+                {...anchor}
+                delay={`${400 + i * 150}ms`}
+              />
+            ))}
+          </div>
         </div>
+
+        {/* Desktop left padding lines the copy up with CONTAINER. Percentages here
+            are of this 45% column, so 111.11% is half the screen width. */}
+        <section className='mx-auto flex w-full max-w-[757px] flex-col items-start px-6 pt-6 text-left md:pt-24 lg:mx-0 lg:max-w-none lg:justify-center lg:py-6 lg:pl-[max(40px,calc(111.11%-608px))] lg:pr-12'>
+          <h1
+            className={`font-serif text-[33px] font-bold leading-[0.95] md:text-[64px] lg:text-[clamp(44px,4.4vw,64px)] lg:leading-none ${ENTER_RISE}`}
+            style={{ animationDelay: '500ms' }}
+          >
+            {/* Keeps hyphenated words like "in-home" from splitting across lines. */}
+            {project.headline.split(/(\S+-\S+)/).map((part, i) =>
+              i % 2 ? <span key={i} className='whitespace-nowrap'>{part}</span> : part,
+            )}
+          </h1>
+          <p
+            className={`mt-[12px] font-serif text-[20px] font-medium leading-[1.2] md:text-[28px] lg:mt-6 lg:text-[clamp(20px,1.7vw,25px)] lg:leading-[1.4] ${ENTER_RISE}`}
+            style={{ animationDelay: '650ms' }}
+          >
+            {project.subheadline}
+          </p>
+          <div
+            className={`mt-[24px] max-md:w-full lg:mt-8 ${ENTER_RISE}`}
+            style={{ animationDelay: '800ms' }}
+          >
+            <BidButton project={project} />
+          </div>
+        </section>
       </div>
 
-      <section className='mx-auto flex max-w-[757px] flex-col items-center px-6 py-6 text-left md:py-24'>
-        <h1
-          className={`font-serif text-[33px] font-bold leading-[0.95] md:text-[64px] ${ENTER_RISE}`}
-          style={{ animationDelay: '500ms' }}
-        >
-          {project.headline}
-        </h1>
-        <p
-          className={`mt-[12px] font-serif text-[20px] font-medium leading-[1.2] md:text-[28px] ${ENTER_RISE}`}
-          style={{ animationDelay: '650ms' }}
-        >
-          Our founder comes to your home or lot and gives you detailed bid going
-          line by line through every cost.
-        </p>
-        <div
-          className={`mt-[24px] max-md:w-full ${ENTER_RISE}`}
-          style={{ animationDelay: '800ms' }}
-        >
-          <Button href={`/bid/${project.slug}`} className={B_BUTTON} />
-        </div>
+      <div className='mx-auto mt-10 max-w-[757px] px-6 pb-6 md:pb-24 lg:mt-0 lg:max-w-[1296px] lg:px-10 lg:py-5'>
         <TrustedBar delay='950ms' />
-      </section>
+      </div>
     </HeroReveal>
   );
 }
@@ -273,26 +314,30 @@ function Intro({ project }) {
   return (
     // Full-width light grey band (same grey as the quote page).
     <div className='bg-[#f7f7f7]'>
-      <section className='mx-auto grid max-w-[1248px] gap-12 px-4 py-24 lg:grid-cols-[minmax(0,1fr)_560px] lg:gap-x-20 lg:gap-y-0'>
-        <div className='lg:pt-[47px]'>
-          <h2 className='font-serif text-[28px] font-bold leading-[0.95] md:text-[48px]'>
+      <section className={`grid max-w-[1248px] gap-12 px-4 py-24 lg:grid-cols-2 lg:items-center lg:gap-20 ${CONTAINER}`}>
+        <div>
+          <h2 className={`font-serif text-[28px] font-bold leading-[0.95] md:text-[48px] ${H2_DESKTOP}`}>
             {project.introHeadline}
           </h2>
-          <div className='mt-4 space-y-10 font-serif text-[20px] leading-[1.2] md:text-[24px]'>
-            <p>
-              At CC Builders, we do estimates different. Our founder, Cameron
-              Cook, comes to you to measure and understand what you want.
-            </p>
-            <p>
-              Using projects done in the same year as reference, Cameron prices
-              every individual item in your project. This helps you see exactly
-              what it could cost, and how your design decisions can change that
-              estimate. All in one easy to find link we send to your phone, as
-              well as a polished PDF.
-            </p>
+          <div className={`mt-4 space-y-10 font-serif text-[20px] leading-[1.2] md:text-[24px] ${BODY_DESKTOP}`}>
+            {project.intro?.map((text) => <p key={text}>{text}</p>) ?? (
+              <>
+                <p>
+                  At CC Builders, we do estimates different. Our founder, Cameron
+                  Cook, comes to you to measure and understand what you want.
+                </p>
+                <p>
+                  Using projects done in the same year as reference, Cameron prices
+                  every individual item in your project. This helps you see exactly
+                  what it could cost, and how your design decisions can change that
+                  estimate. All in one easy to find link we send to your phone, as
+                  well as a polished PDF.
+                </p>
+              </>
+            )}
           </div>
           <div className='mt-8'>
-            <Button href={`/bid/${project.slug}`} className={B_BUTTON} />
+            <BidButton project={project} />
           </div>
         </div>
         {/* Video sits above the copy on mobile, to the right on desktop. The file
@@ -315,10 +360,10 @@ function Intro({ project }) {
 
 // Draft copy built from what's already on the site (the founder visit, the
 // reviews). Swap in real content when ready.
-function About() {
+function About({ project, bg }) {
   return (
-    <section className='bg-white px-4 py-24'>
-      <div className='mx-auto grid max-w-[1248px] items-center gap-12 lg:grid-cols-[480px_minmax(0,1fr)] lg:gap-20'>
+    <section className={`${bg} px-4 py-24 lg:px-0`}>
+      <div className={`grid max-w-[1248px] items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 ${CONTAINER}`}>
         <div className='relative aspect-[4/5] w-full max-w-[480px] bg-placeholder'>
           <Image
             src={founderImage}
@@ -329,23 +374,27 @@ function About() {
           />
         </div>
         <div>
-          <h2 className='font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px]'>
-            Meet who will do your estimate
+          <h2 className={`font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px] ${H2_DESKTOP}`}>
+            {project.about?.headline ?? 'Meet who will do your estimate'}
           </h2>
-          <div className='mt-4 space-y-6 font-serif text-[20px] leading-[1.2] md:text-[24px]'>
-            <p>
-              CC Builders is led by our founder, Cameron Cook and he is the one
-              who will be doing your estimate and leading your project.{' '}
-            </p>
-            <p>
-              If you read our reviews, you'll hear most people talking about
-              Cameron's attention to detail and his ability to calmly navigate
-              the headaches of construction.
-            </p>
-            <p>
-              Cam takes hours on each review, making sure what you get is the
-              most accurate estimate possible to do high quality work.
-            </p>
+          <div className={`mt-4 space-y-6 font-serif text-[20px] leading-[1.2] md:text-[24px] ${BODY_DESKTOP}`}>
+            {project.about?.paragraphs.map((text) => <p key={text}>{text}</p>) ?? (
+              <>
+                <p>
+                  CC Builders is led by our founder, Cameron Cook and he is the one
+                  who will be doing your estimate and leading your project.{' '}
+                </p>
+                <p>
+                  If you read our reviews, you'll hear most people talking about
+                  Cameron's attention to detail and his ability to calmly navigate
+                  the headaches of construction.
+                </p>
+                <p>
+                  Cam takes hours on each review, making sure what you get is the
+                  most accurate estimate possible to do high quality work.
+                </p>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -353,13 +402,13 @@ function About() {
   );
 }
 
-function Projects({ project }) {
+function Projects({ project, bg }) {
   // Duration scales with the photo count so every carousel moves at the same speed.
   const count = project.gallery?.length ?? 5;
   return (
-    <section className='overflow-hidden bg-[#f7f7f7] py-24'>
-      <h2 className='px-4 text-center font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px]'>
-        {project.plural} we’ve completed
+    <section className={`overflow-hidden ${bg} py-24`}>
+      <h2 className={`px-4 text-center font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px] lg:text-left ${CONTAINER}`}>
+        {project.galleryHeadline ?? `${project.plural} we’ve completed`}
       </h2>
       <Marquee
         className='mt-10 hover:[animation-play-state:paused]'
@@ -396,16 +445,16 @@ function Projects({ project }) {
   );
 }
 
-function ReviewCard({ name, project, text }) {
+function ReviewCard({ name, project, text, bg }) {
   return (
-    <figure className='flex w-[471px] max-w-[85vw] shrink-0 snap-start flex-col bg-[#f7f7f7] p-6 md:min-h-[540px] md:p-10'>
+    <figure className={`flex w-[471px] max-w-[85vw] shrink-0 snap-start flex-col ${bg} p-6 md:min-h-[540px] md:p-10 lg:min-h-0`}>
       <p
         className='text-[18px] tracking-[3px] text-brand md:text-[24px] md:tracking-[4px]'
         aria-label='5 out of 5 stars'
       >
         ★★★★★
       </p>
-      <blockquote className='mt-4 flex-1 font-serif text-[18px] leading-[1.2] text-ink md:mt-6 md:text-[22px]'>
+      <blockquote className='mt-4 flex-1 font-serif text-[18px] leading-[1.2] text-ink md:mt-6 md:text-[22px] lg:text-[20px] lg:leading-[1.5]'>
         “{text}”
       </blockquote>
       <figcaption className='mt-6 border-t border-brand/20 pt-4 md:mt-8 md:pt-6'>
@@ -426,47 +475,50 @@ function ReviewCard({ name, project, text }) {
   );
 }
 
-function Reviews() {
+function Reviews({ bg, cardBg }) {
   return (
-    <section className='bg-white py-24'>
-      <h2 className='mx-auto max-w-[1232px] px-4 font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px]'>
+    <section className={`${bg} py-24`}>
+      <h2 className={`max-w-[1232px] px-4 font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px] ${CONTAINER}`}>
         Read some of our Google Reviews
       </h2>
-      <div className='mt-8 flex snap-x gap-4 overflow-x-auto px-[max(1rem,calc((100%-1200px)/2))] scroll-px-[max(1rem,calc((100%-1200px)/2))] [scrollbar-width:none]'>
+      <div className='mt-8 flex snap-x gap-4 overflow-x-auto px-[max(1rem,calc((100%-1200px)/2))] scroll-px-[max(1rem,calc((100%-1200px)/2))] [scrollbar-width:none] lg:mt-10 lg:px-[max(40px,calc((100%-1216px)/2))] lg:scroll-px-[max(40px,calc((100%-1216px)/2))]'>
         {reviews.map((review, i) => (
-          <ReviewCard key={i} {...review} />
+          <ReviewCard bg={cardBg} key={i} {...review} />
         ))}
       </div>
     </section>
   );
 }
 
-function Faq({ faqs }) {
+function Faq({ faqs, bg }) {
   return (
-    <section className='bg-[#f7f7f7] px-4 py-24'>
-      <h2 className='text-center font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px]'>
-        Frequently Asked Questions
-      </h2>
-      <div className='mx-auto mt-10 max-w-[829px] space-y-4'>
-        {faqs.map((faq, i) => (
-          <details key={i} className='group border border-black bg-white'>
-            <summary className='flex min-h-[96px] cursor-pointer list-none items-center justify-between gap-4 px-6 py-4'>
-              <span className='font-serif text-[20px] font-bold leading-[1.3] text-black md:text-[22px]'>
-                {faq.question}
-              </span>
-              <img
-                src='/images/chevron-down.svg'
-                alt=''
-                width={36}
-                height={36}
-                className='shrink-0 transition-transform group-open:rotate-180'
-              />
-            </summary>
-            <p className='-mt-2 px-6 pb-8 font-serif text-[18px] leading-[1.2] text-ink/80'>
-              {faq.answer}
-            </p>
-          </details>
-        ))}
+    <section className={`${bg} px-4 py-24 lg:px-0`}>
+      {/* Desktop: heading on the left, questions on the right. */}
+      <div className={`lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 ${CONTAINER}`}>
+        <h2 className={`text-center font-serif text-[28px] font-bold leading-[0.95] text-black md:text-[48px] lg:text-left ${H2_DESKTOP}`}>
+          Frequently Asked Questions
+        </h2>
+        <div className='mx-auto mt-10 max-w-[829px] space-y-4 lg:mx-0 lg:mt-0 lg:max-w-none'>
+          {faqs.map((faq, i) => (
+            <details key={i} className='group border border-black bg-white'>
+              <summary className='flex min-h-[96px] cursor-pointer list-none items-center justify-between gap-4 px-6 py-4'>
+                <span className='font-serif text-[20px] font-bold leading-[1.3] text-black md:text-[22px]'>
+                  {faq.question}
+                </span>
+                <img
+                  src='/images/chevron-down.svg'
+                  alt=''
+                  width={36}
+                  height={36}
+                  className='shrink-0 transition-transform group-open:rotate-180'
+                />
+              </summary>
+              <p className='-mt-2 px-6 pb-8 font-serif text-[18px] leading-[1.2] text-ink/80 lg:leading-[1.5]'>
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -476,32 +528,33 @@ function ClosingCta({ project }) {
   return (
     <section className='bg-brand px-4 py-24 text-white md:py-32'>
       <div className='mx-auto flex max-w-[757px] flex-col items-center text-center'>
-        <h2 className='font-serif text-[28px] font-bold leading-[0.95] md:text-[48px]'>
+        <h2 className={`font-serif text-[28px] font-bold leading-[0.95] md:text-[48px] ${H2_DESKTOP}`}>
           {project.headline}
         </h2>
         <div className='mt-8 max-md:w-full'>
           {/* A darker shade of the brand color so it stands out on the
               brand-colored background. The ! beats the button's own bg-brand. */}
-          <Button
-            href={`/bid/${project.slug}`}
-            className={`${B_BUTTON} bg-[#123b3b]!`}
-          />
+          <BidButton project={project} className='bg-[#123b3b]!' />
         </div>
       </div>
     </section>
   );
 }
 
-export default function LandingPage({ project }) {
+// `design` tags this page's funnel events (see DESIGNS in app/funnel/store.js).
+export default function LandingPage({ project, design }) {
+  // Sections alternate white and grey below the white hero. Without the grey
+  // intro (`hideIntro`), the rest swap so no two neighbors match.
+  const [a, b] = project.hideIntro ? [GREY, WHITE] : [WHITE, GREY];
   return (
     <main>
-      <FunnelTracker slug={project.slug} design='b' />
+      <FunnelTracker slug={project.slug} design={design} />
       <Hero project={project} />
-      <Intro project={project} />
-      <About />
-      <Projects project={project} />
-      <Reviews />
-      <Faq faqs={project.faqs} />
+      {!project.hideIntro && <Intro project={project} />}
+      <About project={project} bg={a} />
+      <Projects project={project} bg={b} />
+      <Reviews bg={a} cardBg={b} />
+      <Faq faqs={project.faqs} bg={b} />
       <ClosingCta project={project} />
       <footer className='bg-ink px-4 py-6 text-center text-xs text-white/50'>
         © {new Date().getFullYear()} CC Builders. All rights reserved.

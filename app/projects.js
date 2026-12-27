@@ -27,6 +27,31 @@ const CONTACT_STEP = { id: "contact", type: "contact", question: "Great, now we 
 
 const SINGLE_BATHROOM = "1 bathroom";
 
+// Pages that pitch a free in-home consultation instead of a bid spread this in.
+// It overrides the bid wording the other pages use.
+const CONSULTATION = {
+  cta: "Book a free consultation",
+  doneMessage: "We got your details. We’ll reach out soon to set up your free in-home consultation.",
+  // Used in the text alert for each new lead, like "New consultation request: ADUs".
+  leadLabel: "consultation request",
+  intro: [
+    "Our founder, Cameron Cook, comes to you. He’ll walk your property, hear what you want to build, and talk through what’s possible and what drives the price.",
+    "The consultation is totally free. If you want to keep going after that, Cameron can price every individual item in your project and send it to your phone as a line-by-line estimate, like the one shown here.",
+  ],
+  about: {
+    headline: "Meet who will come to your home",
+    paragraphs: [
+      "CC Builders is led by our founder, Cameron Cook. He’s the one who will do your consultation and lead your project.",
+      "If you read our reviews, you’ll hear most people talking about Cameron’s attention to detail and his ability to calmly navigate the headaches of construction.",
+      "Bring your questions about cost, layout, and what your property allows. You’ll be talking to the person who will lead your project.",
+    ],
+  },
+};
+const CONSULTATION_CONTACT_STEP = {
+  ...CONTACT_STEP,
+  question: "Last step. How can we reach you to set up your free consultation?",
+};
+
 const remodels = {
   slug: "remodels",
   name: "Remodel",
@@ -34,7 +59,7 @@ const remodels = {
   plural: "Remodels",
   // Photos for the "we've completed" carousel, in public/images/projects/<slug>/.
   // Pages without a gallery show gray placeholders. `caption` shows under the
-  // photo on /remodels/b only.
+  // photo on the redesigned pages only (see REDESIGNS in app/[project]/page.jsx).
   gallery: [
     { src: "/images/projects/remodels/kitchen-ovens.jpg", alt: "Kitchen with stacked wall ovens and a pull-down faucet", caption: "Full chef's kitchen remodel in North Salt Lake" },
     { src: "/images/projects/remodels/wet-bar.jpg", alt: "Wood-panel wet bar with smoked glass cabinets and a wine fridge", caption: "Remodel just outside of Emigration Canyon in SLC" },
@@ -44,7 +69,25 @@ const remodels = {
     { src: "/images/projects/remodels/open-living.jpg", alt: "Open living room and kitchen with a plywood ceiling and yellow pendant", caption: "Open kitchen remodel in Millcreek, UT" },
   ],
   headline: "Get a detailed line item bid on your remodel",
+  subheadline: "Our founder comes to your home or lot and gives you detailed bid going line by line through every cost.",
   introHeadline: "A line-by-line remodel estimate, sent right to your phone.",
+  // Hero variants for /remodels?v=<key> (e.g. one per ad). Each can override
+  // headline, subheadline and heroImage; anything left out uses the defaults
+  // above. An unknown ?v= shows the default page. The price tags are pinned to
+  // spots on the default hero photo, so a variant with its own photo hides
+  // them unless it gives its own `heroTags` (see HERO_TAG_ANCHORS in
+  // landing-page-b.jsx for the shape).
+  variants: {
+    kitchen: {
+      headline: "Get a detailed line item bid on your kitchen remodel",
+      subheadline: "Our founder comes to your home, measures your kitchen, and prices every cabinet, counter and fixture line by line.",
+      heroImage: {
+        src: "/images/projects/remodels/kitchen-peninsula.jpg",
+        // CSS object-position for the wide, short hero crop.
+        position: "50% 60%",
+      },
+    },
+  },
   priceTags: [
     { label: "Paint and smooth drywall finish", price: "$15,514.11" },
     { label: "Sliding glass door", price: "$22,380.40" },
@@ -127,33 +170,47 @@ const additions = {
   name: "Addition",
   title: "Home additions",
   plural: "Additions",
-  headline: "Get a detailed line item bid on your addition",
-  introHeadline: "A line-by-line addition estimate, sent right to your phone.",
+  ...CONSULTATION,
+  formTitle: "Book your free addition consultation",
+  headline: "Get a free in-home addition consultation",
+  subheadline: "Our founder comes to your home, sees your space, and talks through what your addition could cost. It’s totally free.",
+  introHeadline: "Find out what your addition could cost before you commit to anything.",
+  heroImage: {
+    // Stand-in: a crop of new-build/modern-back-hillside.jpg. Swap in a real
+    // addition when there's a photo of one (and re-pin heroTags to it).
+    src: "/images/projects/additions/side-wing.jpg",
+    aspect: "1320 / 940",
+  },
+  // One per price tag, in the same order (see HERO_TAG_ANCHORS in landing-page-b.jsx).
+  heroTags: [
+    { side: "right", x: "48.4%", y: "76.6%" },
+    { side: "right", x: "77%", y: "54.3%" },
+    { side: "left", x: "41.4%", y: "34.3%" },
+  ],
   priceTags: [
     { label: "Foundation", price: "$18,940.00" },
     { label: "Framing", price: "$27,615.32" },
     { label: "Roof tie-in", price: "$9,482.10" },
   ],
+  // Borrowed from remodels until there are addition photos. Then give this page
+  // its own gallery and drop galleryHeadline.
+  gallery: remodels.gallery,
+  galleryHeadline: "Projects we’ve completed",
   faqs: [
     {
-      question: "What is a line item bid?",
+      question: "Is the consultation really free?",
       answer:
-        "A line item bid breaks your addition into every individual piece of work and material (site prep, foundation, framing, roofing, electrical, plumbing, finishes, and labor), each with its own price. Instead of one lump sum, you see exactly what each part of the project costs.",
+        "Yes, it’s totally free, and having us come out doesn’t commit you to a project.",
     },
     {
-      question: "Why is that better than a regular quote?",
+      question: "What happens at the consultation?",
       answer:
-        "A lump-sum quote makes it hard to compare contractors or adjust your budget. With a line item bid you can compare bids apples to apples, see which choices drive the cost, and decide where to save or splurge before any work starts.",
+        "Our founder, Cameron, comes to your home and looks at where you want to build. You’ll talk about what you want to add, how it would connect to your house, and what drives the cost of an addition.",
     },
     {
-      question: "How do I get a bid?",
+      question: "Do I need plans before you come out?",
       answer:
-        "Click Get your bid and answer a few quick questions about your project. We’ll set up a time to walk your property, talk about what you want, and take measurements. Then we put together your detailed bid and go over it with you line by line.",
-    },
-    {
-      question: "Do I need plans and permits for an addition?",
-      answer:
-        "Almost always. If you don’t have plans yet, we can talk through the design and engineering you’ll need. Permit and plan costs show up as their own line items, so you know what they add before you commit.",
+        "No. If you have plans, we’ll look at them with you. If you don’t, we can talk through the design, engineering, and permits you’ll need. Almost every addition needs plans and permits before work starts.",
     },
     {
       question: "Can we live at home during construction?",
@@ -164,6 +221,11 @@ const additions = {
       question: "What if something unexpected comes up during construction?",
       answer:
         "Tying into an existing house can uncover surprises, like an undersized beam or old wiring. If that happens, we show you what we found and price the fix as its own line item. Nothing extra gets done without your approval.",
+    },
+    {
+      question: "What happens after the consultation?",
+      answer:
+        "That’s up to you. If you want to move forward, we can put together a line-by-line estimate that shows what each part of your addition costs, from foundation and framing to the roof and finishes.",
     },
   ],
   steps: [
@@ -199,7 +261,7 @@ const additions = {
       question: "Do you already have construction plans?",
       options: ["Yes, I have plans", "An architect is working on them", "No, not yet"],
     },
-    CONTACT_STEP,
+    CONSULTATION_CONTACT_STEP,
   ],
 };
 
@@ -294,33 +356,51 @@ const adus = {
   name: "ADU",
   title: "ADUs",
   plural: "ADUs",
-  headline: "Get a detailed line item bid on your ADU",
-  introHeadline: "A line-by-line ADU estimate, sent right to your phone.",
-  priceTags: [
-    { label: "Utility hookups", price: "$12,470.00" },
-    { label: "Kitchenette", price: "$14,935.45" },
-    { label: "Framing", price: "$21,308.80" },
+  ...CONSULTATION,
+  formTitle: "Book your free ADU consultation",
+  headline: "Get a free in-home ADU consultation",
+  subheadline: "Our founder comes to your home, walks your property, and talks through what your ADU could cost. It’s totally free.",
+  introHeadline: "Find out what your ADU could cost before you commit to anything.",
+  heroImage: {
+    src: "/images/projects/adus/garage-adu.jpg",
+    // Shows the whole photo at every screen size instead of the usual wide crop.
+    aspect: "2560 / 1861",
+  },
+  // One per price tag, in the same order (see HERO_TAG_ANCHORS in landing-page-b.jsx).
+  heroTags: [
+    { side: "right", x: "33.5%", y: "23.7%", mx: "48.1%", my: "20%" },
+    { side: "left", x: "67.5%", y: "37.6%", mx: "54.2%", my: "39.4%" },
+    { side: "right", x: "37%", y: "78.8%", mx: "48.1%", my: "64.3%" },
   ],
+  priceTags: [
+    { label: "Framing", price: "$21,308.80" },
+    { label: "Kitchenette", price: "$14,935.45" },
+    { label: "Utility hookups", price: "$12,470.00" },
+  ],
+  // Borrowed from remodels until there are more ADU photos. Then give this page
+  // its own gallery and drop galleryHeadline.
+  gallery: remodels.gallery,
+  galleryHeadline: "Projects we’ve completed",
   faqs: [
     {
-      question: "What is a line item bid?",
+      question: "Is the consultation really free?",
       answer:
-        "A line item bid breaks your ADU into every individual piece of work and material (site prep, foundation, framing, utility hookups, kitchen, bath, finishes, and labor), each with its own price. Instead of one lump sum, you see exactly what each part of the project costs.",
+        "Yes, it’s totally free, and having us come out doesn’t commit you to a project.",
     },
     {
-      question: "Why is that better than a regular quote?",
+      question: "What happens at the consultation?",
       answer:
-        "A lump-sum quote makes it hard to compare contractors or adjust your budget. With a line item bid you can compare bids apples to apples, see which choices drive the cost, and decide where to save or splurge before any work starts.",
+        "Our founder, Cameron, comes to your home and walks your property with you. You’ll talk about what you want to build, what your property allows, and what drives the cost of an ADU.",
     },
     {
-      question: "How do I get a bid?",
+      question: "Do I need plans before you come out?",
       answer:
-        "Click Get your bid and answer a few quick questions about your project. We’ll set up a time to walk your property, talk about what you want, and take measurements. Then we put together your detailed bid and go over it with you line by line.",
+        "No. If you have plans, we’ll look at them with you. If all you have is an idea, that’s enough to start the conversation.",
     },
     {
       question: "Can I build an ADU on my property?",
       answer:
-        "It depends on your city’s rules for lot size, setbacks, parking, and utilities. We’ll look at those with you during the walkthrough so you know what’s allowed before you spend money on plans.",
+        "It depends on your city’s rules for lot size, setbacks, parking, and utilities. We’ll talk through those at the consultation so you have a better idea of what’s allowed before you spend money on plans.",
     },
     {
       question: "What kinds of ADUs do you build?",
@@ -328,9 +408,9 @@ const adus = {
         "Detached backyard units, apartments above garages, garage conversions, basement apartments, and units attached to the house. If you’re not sure which fits your property, we can help you compare.",
     },
     {
-      question: "What if something unexpected comes up during construction?",
+      question: "What happens after the consultation?",
       answer:
-        "Sometimes we find surprises, like a sewer line that needs to be upgraded or an electrical panel that’s too small. If that happens, we show you what we found and price the fix as its own line item. Nothing extra gets done without your approval.",
+        "That’s up to you. If you want to move forward, we can put together a line-by-line estimate that shows what each part of your ADU costs, from site prep and framing to the kitchen and finishes.",
     },
   ],
   steps: [
@@ -366,11 +446,37 @@ const adus = {
       question: "Do you already have construction plans?",
       options: ["Yes, I have plans", "No, not yet"],
     },
-    CONTACT_STEP,
+    CONSULTATION_CONTACT_STEP,
   ],
 };
 
-export const projects = { remodels, additions, "new-build": newBuild, adus };
+// A copy of the additions page at /coffee. Anything set here replaces the
+// additions version; everything else follows it.
+const coffee = {
+  ...additions,
+  slug: "coffee",
+  plural: "Coffee",
+  headline: "Get expert advice on your remodel. And coffee.",
+  subheadline: "Our founder Cameron comes to your home, coffee order in hand, to talk about your project and what it will cost.",
+  cta: "Book a free coffee visit",
+  hideIntro: true,
+  // The remodels hero: its default photo, with the price tags pinned to it.
+  heroImage: remodels.heroImage,
+  heroTags: remodels.heroTags,
+  priceTags: remodels.priceTags,
+  // Tells these leads apart in the sheet, text alerts, and Meta.
+  leadName: "Home additions (coffee)",
+};
+
+export const projects = { remodels, additions, "new-build": newBuild, adus, coffee };
+
+// The project with ?v=<variant> applied to its hero. Unknown or missing
+// variants return the project unchanged.
+export function withVariant(project, variant) {
+  const v = typeof variant === "string" && project.variants?.[variant];
+  if (!v) return project;
+  return { ...project, ...v, variant };
+}
 
 export const CONTACT_FIELDS = ["firstName", "lastName", "address", "phone", "email"];
 

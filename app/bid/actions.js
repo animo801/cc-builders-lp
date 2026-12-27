@@ -35,7 +35,7 @@ async function sendToSheet(lead) {
 // E.164 like +18015551234) from TWILIO_FROM_NUMBER. Only these alerts go to
 // those numbers; replies to the Twilio number still go wherever that number is
 // configured in Twilio. Never throws, so a texting problem can't fail a lead.
-async function textLeadAlert(lead) {
+async function textLeadAlert(lead, label = "bid request") {
   const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: token, TWILIO_FROM_NUMBER: from, LEAD_ALERT_NUMBERS } = process.env;
   const to = (LEAD_ALERT_NUMBERS ?? "").split(",").map((n) => n.trim()).filter(Boolean);
   if (!sid || !token || !from || to.length === 0) {
@@ -51,7 +51,7 @@ async function textLeadAlert(lead) {
     lead.utm_term && `Term: ${lead.utm_term}`,
   ].filter(Boolean);
   const body = [
-    `New bid request: ${lead.project}`,
+    `New ${label}: ${lead.project}`,
     name,
     lead.phone,
     lead.email,
@@ -107,7 +107,7 @@ async function sendLeadToMeta(eventId, project, answers) {
     event_id: eventId,
     action_source: "website",
     ...(headersList.get("referer") && { event_source_url: headersList.get("referer") }),
-    custom_data: { content_name: project.title },
+    custom_data: { content_name: project.leadName ?? project.title },
     user_data: {
       ...(answers.email && { em: [sha256(answers.email.trim().toLowerCase())] }),
       ...(phone && { ph: [sha256(phone.length === 10 ? `1${phone}` : phone)] }),
@@ -153,7 +153,7 @@ export async function submitLead(slug, data) {
   const attribution = parseAttribution((await cookies()).get(ATTRIBUTION_COOKIE)?.value);
   const lead = {
     submittedAt: new Date().toISOString(),
-    project: project.title,
+    project: project.leadName ?? project.title,
     firstName: answers.firstName,
     lastName: answers.lastName,
     phone: answers.phone,
@@ -185,6 +185,6 @@ export async function submitLead(slug, data) {
   }
 
   const eventId = randomUUID();
-  await Promise.all([textLeadAlert(lead), sendLeadToMeta(eventId, project, answers)]);
+  await Promise.all([textLeadAlert(lead, project.leadLabel), sendLeadToMeta(eventId, project, answers)]);
   return { ok: true, eventId };
 }

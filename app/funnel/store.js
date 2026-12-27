@@ -33,6 +33,8 @@ export const VISITORS_NAME = "visitors";
 // redesign went live. Untagged events on that page are the earlier design.
 export const DESIGNS = {
   b: { slug: "remodels", label: "Remodels redesign" },
+  "adus-b": { slug: "adus", label: "ADUs redesign" },
+  "additions-b": { slug: "additions", label: "Additions redesign" },
 };
 
 export function designName(design, name) {

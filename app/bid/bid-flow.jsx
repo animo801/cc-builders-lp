@@ -168,8 +168,8 @@ export default function BidFlow({ slug }) {
       if (result.ok) {
         logFunnelEvent(slug, "submitted");
         // Same events and eventId as the Conversions API call in actions.js, so Meta dedupes them.
-        window.fbq?.("track", "Lead", { content_name: project.title }, { eventID: result.eventId });
-        window.fbq?.("trackCustom", "BidRequestSubmitted", { content_name: project.title }, { eventID: result.eventId });
+        window.fbq?.("track", "Lead", { content_name: project.leadName ?? project.title }, { eventID: result.eventId });
+        window.fbq?.("trackCustom", "BidRequestSubmitted", { content_name: project.leadName ?? project.title }, { eventID: result.eventId });
         setDone(true);
         try {
           sessionStorage.removeItem(storageKey);
@@ -191,7 +191,8 @@ export default function BidFlow({ slug }) {
       <div className="text-center">
         <Question>Thanks, {data.firstName}!</Question>
         <p className="mt-6 font-serif text-[20px] leading-[32px] text-ink/80">
-          We got your project details. We’ll reach out soon to set up a time to talk through your project.
+          {project.doneMessage ??
+            "We got your project details. We’ll reach out soon to set up a time to talk through your project."}
         </p>
       </div>
     );
@@ -306,7 +307,7 @@ export default function BidFlow({ slug }) {
         )}
         {current.type !== "single" && (
           <button type="submit" disabled={submitting} className="ml-auto inline-flex h-[64px] items-center justify-center bg-brand px-10 text-[17px] font-bold md:text-[20px] text-white transition-opacity hover:opacity-90 disabled:opacity-50">
-            {current.type === "contact" ? (submitting ? "Sending…" : "Get your bid") : "Continue"}
+            {current.type === "contact" ? (submitting ? "Sending…" : (project.cta ?? "Get your bid")) : "Continue"}
           </button>
         )}
       </div>

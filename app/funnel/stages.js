@@ -4,7 +4,7 @@ import { projects } from "../projects";
 // projects.js so the chart can't drift from the questions people actually see.
 // Event names match what app/funnel.js logs:
 //   landed            – viewed the /<slug> landing page
-//   bid_click         – clicked a "Get your bid" button
+//   bid_click         – clicked a call-to-action button ("Get your bid" or the page's `cta`)
 //   zip               – entered a zip code
 //   <stepId>=<answer> – picked an answer (multi-select logs one per pick)
 //   referred          – sent to the referrals page (didn't qualify)
@@ -26,7 +26,7 @@ const STEP_TITLES = {
 function stagesFor(project) {
   const stages = [
     { title: "Landed", nodes: [{ event: "landed", label: "Landed on page" }] },
-    { title: "Clicked CTA", nodes: [{ event: "bid_click", label: "Clicked “Get your bid”" }] },
+    { title: "Clicked CTA", nodes: [{ event: "bid_click", label: `Clicked “${project.cta ?? "Get your bid"}”` }] },
   ];
 
   for (const step of project.steps) {

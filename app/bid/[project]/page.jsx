@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const project = projects[(await params).project];
-  return { title: `Get your ${project.name.toLowerCase()} bid | CC Builders` };
+  return { title: `${project.formTitle ?? `Get your ${project.name.toLowerCase()} bid`} | CC Builders` };
 }
 
 export default async function BidPage({ params }) {
