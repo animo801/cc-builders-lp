@@ -17,6 +17,7 @@ import {
 //   zip      – 5-digit zip code
 //   single   – pick one option; advances as soon as one is clicked
 //   multi    – pick any number of icon tiles, with an optional "other" text box
+//   order    – a drink order: several pick-one groups plus a note, on one screen
 //   contact  – name, address, phone, email
 // A step with `when(data)` only appears when that returns true. A single step
 // with `referral(data)` sends people to /bid/<slug>/referrals instead of
@@ -450,22 +451,73 @@ const adus = {
   ],
 };
 
-// A copy of the additions page at /coffee. Anything set here replaces the
-// additions version; everything else follows it.
+// One screen for the whole drink order. Only the drink is required; Cameron can
+// ask about the rest.
+const COFFEE_STEP = {
+  id: "coffee",
+  type: "order",
+  question: "What can we bring you to drink?",
+  hint: "It’s on us. Not a coffee person? We’ve got you covered too.",
+  groups: [
+    {
+      id: "drink",
+      label: "Drink",
+      options: ["Drip coffee", "Americano", "Latte", "Cappuccino", "Mocha", "Cold brew", "Tea", "Hot chocolate", "Something else", "Nothing for me"],
+    },
+    { id: "size", label: "Size", options: ["Small", "Medium", "Large"], skipFor: ["Nothing for me"] },
+    { id: "temp", label: "Hot or iced", options: ["Hot", "Iced"], skipFor: ["Cold brew", "Hot chocolate", "Nothing for me"] },
+    { id: "milk", label: "Milk", options: ["No milk", "Regular milk", "Oat milk", "Almond milk"], skipFor: ["Nothing for me"] },
+  ],
+  noteLabel: "Anything else?",
+  notePlaceholder: "Sugar, flavors, decaf, favorite coffee shop",
+};
+
+// The remodels page pitched as a free visit with coffee, at /coffee. Anything
+// not set here follows remodels.
 const coffee = {
-  ...additions,
+  ...remodels,
+  ...CONSULTATION,
   slug: "coffee",
   plural: "Coffee",
+  galleryHeadline: "Remodels we’ve completed",
+  // The remodels hero variants pitch a bid, so they don't apply here.
+  variants: undefined,
+  formTitle: "Book your free coffee visit",
   headline: "Get expert advice on your remodel. And coffee.",
   subheadline: "Our founder Cameron comes to your home, coffee order in hand, to talk about your project and what it will cost.",
   cta: "Book a free coffee visit",
+  doneMessage: "We got your details. We’ll reach out soon to set up your free coffee visit.",
   hideIntro: true,
-  // The remodels hero: its default photo, with the price tags pinned to it.
-  heroImage: remodels.heroImage,
-  heroTags: remodels.heroTags,
-  priceTags: remodels.priceTags,
   // Tells these leads apart in the sheet, text alerts, and Meta.
-  leadName: "Home additions (coffee)",
+  leadName: "Remodels (coffee)",
+  faqs: [
+    {
+      question: "Is the visit really free?",
+      answer: "Yes, the visit and the coffee are both free, and having us come out doesn’t commit you to a project.",
+    },
+    {
+      question: "What happens at the visit?",
+      answer:
+        "Our founder, Cameron, comes to your home with your coffee and looks at the space you want to remodel. You’ll talk about what you want to change, what’s possible, and what drives the cost.",
+    },
+    {
+      question: "Do I need plans before you come out?",
+      answer: "No. If you have plans, we’ll look at them with you. If you don’t, we can talk through what your project would need.",
+    },
+    ...remodels.faqs.filter((faq) =>
+      ["What if something unexpected comes up during construction?", "What kinds of projects do you take on?"].includes(faq.question),
+    ),
+    {
+      question: "What happens after the visit?",
+      answer:
+        "That’s up to you. If you want to move forward, we can put together a line-by-line estimate that shows what each part of your remodel costs.",
+    },
+  ],
+  steps: [
+    ...remodels.steps.filter((step) => step.type !== "contact"),
+    COFFEE_STEP,
+    { ...CONTACT_STEP, question: "Last step. How can we reach you to set up your free coffee visit?" },
+  ],
 };
 
 export const projects = { remodels, additions, "new-build": newBuild, adus, coffee };
@@ -504,8 +556,26 @@ export function initialAnswers(project) {
       data[step.id] = [];
       if (step.options.some((o) => o.other)) data[otherField(step)] = "";
     }
+    if (step.type === "order") data[step.id] = {};
   }
   return data;
+}
+
+// The groups of an order step that apply to the picked drink (always the first
+// group), e.g. no milk question for "Nothing for me".
+export function orderGroups(step, order) {
+  const [drink, ...rest] = step.groups;
+  const picked = order?.[drink.id];
+  return picked ? [drink, ...rest.filter((g) => !g.skipFor?.includes(picked))] : [drink];
+}
+
+// An order as one line for the lead, like "Latte, Large, Iced, Oat milk (decaf)".
+function orderText(step, order) {
+  const groups = orderGroups(step, order);
+  const picks = groups.map((g) => order[g.id]).filter(Boolean).join(", ");
+  // The note is only shown when there's more to pick than the drink.
+  const note = groups.length > 1 && order.note?.trim();
+  return note ? `${picks} (${note})` : picks;
 }
 
 export function activeSteps(project, data) {
@@ -533,6 +603,16 @@ export function validateStep(step, data) {
     }
     return "";
   }
+  if (step.type === "order") {
+    const order = data[step.id];
+    const [drink] = step.groups;
+    if (!drink.options.includes(order?.[drink.id])) return "Pick a drink, or “Nothing for me”.";
+    if (orderGroups(step, order).some((g) => order[g.id] && !g.options.includes(order[g.id]))) {
+      return "Something went wrong. Please pick your drink again.";
+    }
+    if (order.note && (typeof order.note !== "string" || order.note.length > 200)) return "Keep the note under 200 characters.";
+    return "";
+  }
   if (step.type === "contact") {
     if (CONTACT_FIELDS.some((f) => typeof data[f] !== "string" || !data[f].trim())) return "Fill in all the fields.";
     if (data.phone.replace(/\D/g, "").length < 10) return "Enter a valid phone number.";
@@ -549,6 +629,7 @@ export function collectAnswers(project, data) {
   for (const step of activeSteps(project, data)) {
     if (step.type === "zip") answers.zip = data.zip;
     else if (step.type === "contact") for (const f of CONTACT_FIELDS) answers[f] = data[f].trim();
+    else if (step.type === "order") answers[step.id] = orderText(step, data[step.id]);
     else answers[step.id] = data[step.id];
     const other = step.type === "multi" && step.options.find((o) => o.other);
     if (other && data[step.id].includes(other.label)) answers[otherField(step)] = data[otherField(step)].trim();

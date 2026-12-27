@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { activeSteps, formatPhone, initialAnswers, otherField, projects, validateStep } from "../projects";
+import { activeSteps, formatPhone, initialAnswers, orderGroups, otherField, projects, validateStep } from "../projects";
 import { submitLead } from "./actions";
 import { logFunnelEvent } from "../funnel";
 
@@ -160,6 +160,7 @@ export default function BidFlow({ slug }) {
     if (stepError) return setError(stepError);
     if (current.type === "zip") logFunnelEvent(slug, "zip");
     if (current.type === "multi") for (const pick of data[current.id]) logFunnelEvent(slug, `${current.id}=${pick}`);
+    if (current.type === "order") logFunnelEvent(slug, `${current.id}=${data[current.id][current.groups[0].id]}`);
     if (current.type !== "contact") return goTo(step + 1);
 
     setSubmitting(true);
@@ -251,6 +252,46 @@ export default function BidFlow({ slug }) {
                 className="mt-2 w-full border border-ink/20 bg-white p-4 text-[18px] outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
               />
             </label>
+          )}
+        </>
+      )}
+
+      {current.type === "order" && (
+        <>
+          <p className="mt-3 text-[16px] text-ink/60">{current.hint}</p>
+          {orderGroups(current, data[current.id]).map((group) => (
+            <div key={group.id} role="group" aria-label={group.label} className="mt-8">
+              <p className="text-[16px] font-bold">{group.label}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {group.options.map((option) => {
+                  const selected = data[current.id][group.id] === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => update({ [current.id]: { ...data[current.id], [group.id]: selected ? "" : option } })}
+                      className={`border-2 px-4 py-3 text-[17px] font-bold transition-colors ${
+                        selected ? "border-brand bg-brand-tint" : "border-ink/15 bg-white hover:border-brand/60"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {orderGroups(current, data[current.id]).length > 1 && (
+            <Field
+              label={current.noteLabel}
+              className="mt-8"
+              required={false}
+              maxLength={200}
+              placeholder={current.notePlaceholder}
+              value={data[current.id].note ?? ""}
+              onChange={(e) => update({ [current.id]: { ...data[current.id], note: e.target.value } })}
+            />
           )}
         </>
       )}

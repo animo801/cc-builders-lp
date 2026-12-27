@@ -1,11 +1,11 @@
 import Link from "next/link";
 import BidShell from "../../bid-shell";
 
-// Only remodels has a referral path (single-bathroom remodels).
+// Only the pages with remodel questions have a referral path (single-bathroom remodels).
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [{ project: "remodels" }];
+  return [{ project: "remodels" }, { project: "coffee" }];
 }
 
 export const metadata = { title: "Bathroom remodel recommendations | CC Builders" };
@@ -17,7 +17,8 @@ const referrals = [
   { name: "Referral name", specialty: "Small remodels and repairs", phone: "(555) 555-0102", website: "" },
 ];
 
-export default function ReferralsPage() {
+export default async function ReferralsPage({ params }) {
+  const { project } = await params;
   return (
     <BidShell>
       <h1 className="font-serif text-[32px] font-bold leading-[0.95] md:text-[36px]">
@@ -46,8 +47,8 @@ export default function ReferralsPage() {
 
       <p className="mt-10 text-[16px] text-ink/60">
         Remodeling more than one bathroom?{" "}
-        <Link href="/bid/remodels" className="font-bold text-brand underline">
-          Start your bid again
+        <Link href={`/bid/${project}`} className="font-bold text-brand underline">
+          Start again
         </Link>
       </p>
     </BidShell>

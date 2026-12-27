@@ -21,6 +21,7 @@ const STEP_TITLES = {
   lot: "Owns the lot?",
   aduType: "ADU type",
   use: "Use",
+  coffee: "Drink",
 };
 
 function stagesFor(project) {
@@ -38,6 +39,10 @@ function stagesFor(project) {
         return { event: `${step.id}=${label}`, label };
       });
       if (step.referral) nodes.push({ event: "referred", label: "Sent to referrals", terminal: true });
+      stages.push({ title: STEP_TITLES[step.id] ?? step.question, nodes });
+    } else if (step.type === "order") {
+      // Only the drink itself is logged, not the size, milk, and so on.
+      const nodes = step.groups[0].options.map((label) => ({ event: `${step.id}=${label}`, label }));
       stages.push({ title: STEP_TITLES[step.id] ?? step.question, nodes });
     }
   }
